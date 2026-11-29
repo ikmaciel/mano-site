@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MANO — Viagem ao vivo</title>
+<meta name="titulo-es" content="MANO — Viaje en vivo">
 <meta name="robots" content="noindex">
 <!-- O código do link fica depois do "#" e nunca sai do navegador; o servidor de mapas do OpenStreetMap exige saber o site (sem isso, 403). -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -14,35 +15,37 @@
 </head>
 <body>
 <main>
-<header><img src="/mano.png" alt="MANO BROTHERHOOD"><div><small>VIAGEM AO VIVO</small><h1 id="nome">Motociclista MANO</h1><p id="trajeto">Carregando viagem…</p></div><span class="selo off" id="selo">○ CARREGANDO</span></header>
-<section id="mapa" aria-label="Mapa da viagem"></section>
-<aside class="caixa" id="resumo"><b id="titulo">Aguardando a primeira posição</b><p id="detalhe">O mapa será atualizado assim que o celular enviar a primeira localização.</p><p id="comboio" hidden></p><p class="legenda"><i></i><i></i>Rota planejada e caminho percorrido. Pontos vermelhos são avisos, com tipo e horário.</p></aside>
-<footer><b>MANO BROTHERHOOD</b><span>Viaje sozinho. Nunca desacompanhado.</span></footer>
+<header><img src="/mano.png" alt="MANO BROTHERHOOD"><div><small data-es="VIAJE EN VIVO">VIAGEM AO VIVO</small><h1 id="nome">Motociclista MANO</h1><p id="trajeto" data-es="Cargando el viaje…">Carregando viagem…</p></div><span class="selo off" id="selo" data-es="○ CARGANDO">○ CARREGANDO</span></header>
+<section id="mapa" aria-label="Mapa da viagem" data-es-label="Mapa del viaje"></section>
+<aside class="caixa" id="resumo"><b id="titulo" data-es="Esperando la primera posición">Aguardando a primeira posição</b><p id="detalhe" data-es="El mapa se actualizará en cuanto el celular envíe la primera ubicación.">O mapa será atualizado assim que o celular enviar a primeira localização.</p><p id="comboio" hidden></p><p class="legenda" data-es="&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;Ruta planificada y camino recorrido. Los puntos rojos son avisos, con tipo y hora."><i></i><i></i>Rota planejada e caminho percorrido. Pontos vermelhos são avisos, com tipo e horário.</p></aside>
+<footer><b>MANO BROTHERHOOD</b><span data-es="Viaja solo. Nunca sin compañía.">Viaje sozinho. Nunca desacompanhado.</span></footer>
 </main>
+<script src="/idioma.js?v=20261129"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.min.js"></script>
-<script src="/acompanhar/comum.js?v=20261108"></script>
+<script src="/acompanhar/comum.js?v=20261129"></script>
 <script>
 (function () {
-  var M = window.MANO, $ = function (id) { return document.getElementById(id) }
+  var M = window.MANO, $ = function (id) { return document.getElementById(id) }, tr = M.tr
   var mapa = M.novoMapa($("mapa")), camada = L.layerGroup().addTo(mapa), enquadrou = false, ultimo = null, conectado = true
   // Decisão 413 (02/11/2026): Parada na viagem, avisada pelo motociclista no app.
-  var PARADAS = { fuel: "⛽ Abastecendo", food: "🍽 Comendo", rest: "☕ Descansando" }
+  var PARADAS = { fuel: tr("⛽ Abastecendo", "⛽ Cargando combustible"), food: tr("🍽 Comendo", "🍽 Comiendo"), rest: tr("☕ Descansando", "☕ Descansando") }
+  var SEM_SERVIDOR = tr(" Sem conexão com o servidor agora; o mapa tenta de novo sozinho.", " Sin conexión con el servidor ahora; el mapa vuelve a intentarlo solo.")
   function parada(s) { return s.status === "paused" && s.pause ? PARADAS[s.pause.kind] || null : null }
 
   function mostrarSinal(s) {
     var p = s.position
     var st = M.sinal({ atualizadoEm: p && p.updatedAt, agoraServidor: s.serverTime, conectado: conectado, encerrada: s.status === "ended", encerradaEm: s.endedAt, lugar: s.lastPlace })
     $("selo").textContent = st.selo; $("selo").className = "selo" + (st.aoVivo ? "" : " off")
-    $("titulo").textContent = s.status === "suspended" ? "Compartilhamento pausado" : s.status === "ended" ? "Viagem encerrada" : st.aoVivo ? "Posição atual compartilhada" : p ? "Último local conhecido" : "Aguardando a primeira posição"
-    $("detalhe").textContent = s.status === "suspended" ? "O MANO perguntou se a viagem continua e não teve resposta. A localização volta a aparecer aqui quando o motociclista confirmar." : st.texto + (!conectado ? " Sem conexão com o servidor agora; o mapa tenta de novo sozinho." : "")
+    $("titulo").textContent = s.status === "suspended" ? tr("Compartilhamento pausado", "Uso compartido en pausa") : s.status === "ended" ? tr("Viagem encerrada", "Viaje terminado") : st.aoVivo ? tr("Posição atual compartilhada", "Posición actual compartida") : p ? tr("Último local conhecido", "Último lugar conocido") : tr("Aguardando a primeira posição", "Esperando la primera posición")
+    $("detalhe").textContent = s.status === "suspended" ? tr("O MANO perguntou se a viagem continua e não teve resposta. A localização volta a aparecer aqui quando o motociclista confirmar.", "MANO preguntó si el viaje continúa y no tuvo respuesta. La ubicación vuelve a aparecer aquí cuando el motociclista lo confirme.") : st.texto + (!conectado ? SEM_SERVIDOR : "")
     var motivo = parada(s)
     if (motivo) {
       var minutos = s.pause.since ? Math.max(0, Math.round((s.serverTime - s.pause.since) / 60000)) : null
-      $("selo").textContent = "■ PARADO"; $("selo").className = "selo off"
+      $("selo").textContent = tr("■ PARADO", "■ DETENIDO"); $("selo").className = "selo off"
       $("titulo").textContent = motivo
-      $("detalhe").textContent = "Parada avisada pelo motociclista" + (s.pause.since ? " às " + M.hora(s.pause.since) + (minutos ? " (há " + minutos + " min)" : "") : "") + ". A viagem segue sozinha quando ele voltar a andar." + (!conectado ? " Sem conexão com o servidor agora; o mapa tenta de novo sozinho." : "")
+      $("detalhe").textContent = tr("Parada avisada pelo motociclista", "Parada avisada por el motociclista") + (s.pause.since ? tr(" às ", " a las ") + M.hora(s.pause.since) + (minutos ? " (" + tr("há ", "hace ") + minutos + " min)" : "") : "") + tr(". A viagem segue sozinha quando ele voltar a andar.", ". El viaje sigue solo cuando vuelva a andar.") + (!conectado ? SEM_SERVIDOR : "")
     }
     return st
   }
@@ -60,7 +63,7 @@
     var trechos = s.traveledSegments || (feito.length ? [feito] : [])
     trechos.forEach(function (t) { if (t.length > 1) L.polyline(t, { color: "#24343b", weight: 7, opacity: .95 }).addTo(camada) })
     ;(s.estimatedSegments || []).forEach(function (e) {
-      var dica = M.escapar("Sem sinal das " + M.hora(e.startsAt) + " às " + M.hora(e.endsAt) + " · caminho estimado pela rota")
+      var dica = M.escapar(tr("Sem sinal das ", "Sin señal de ") + M.hora(e.startsAt) + tr(" às ", " a ") + M.hora(e.endsAt) + tr(" · caminho estimado pela rota", " · camino estimado por la ruta"))
       if (e.route && e.route.length > 1) L.polyline(e.route, { color: "#24343b", weight: 6, opacity: .45, dashArray: "2 10", lineCap: "round" }).addTo(camada).bindTooltip(dica)
       if (e.offroute && e.offroute.length > 1) L.polyline(e.offroute, { color: "#24343b", weight: 3, opacity: .35, dashArray: "2 8", lineCap: "round" }).addTo(camada).bindTooltip(dica)
       if (e.route) pontos = pontos.concat(e.route)
@@ -75,14 +78,14 @@
     outros.forEach(function (r) {
       var parado = s.serverTime - r.updatedAt > M.AO_VIVO_MS
       L.marker([r.latitude, r.longitude], { icon: M.moto(r.riderName === "Motociclista MANO" ? "gray" : "green", { parado: parado }) }).addTo(camada)
-        .bindTooltip(M.escapar(parado ? r.riderName + " · sem sinal desde " + M.hora(r.updatedAt) : r.riderName), { direction: "top" })
+        .bindTooltip(M.escapar(parado ? r.riderName + tr(" · sem sinal desde ", " · sin señal desde las ") + M.hora(r.updatedAt) : r.riderName), { direction: "top" })
     })
-    if (s.convoy) { $("comboio").hidden = false; $("comboio").textContent = "Comboio " + s.convoy.name + ": " + (outros.length + 1) + " motociclista" + (outros.length ? "s" : "") + " no mapa" + (s.convoy.pendingInvites ? " · " + s.convoy.pendingInvites + " convidado(s) ainda não confirmaram" : "") + "." }
+    if (s.convoy) { $("comboio").hidden = false; $("comboio").textContent = tr("Comboio ", "Caravana ") + s.convoy.name + ": " + (outros.length + 1) + " motociclista" + (outros.length ? "s" : "") + tr(" no mapa", " en el mapa") + (s.convoy.pendingInvites ? " · " + s.convoy.pendingInvites + tr(" convidado(s) ainda não confirmaram", " invitado(s) todavía no confirmaron") : "") + "." }
     var p = s.position
     if (p) {
       var icone = M.moto("red", { parado: !st.aoVivo, rumo: p.heading })
       L.marker([p.latitude, p.longitude], { icon: icone }).addTo(camada)
-        .bindTooltip(M.escapar(parada(s) ? s.trip.riderName + " · " + parada(s) : st.aoVivo ? s.trip.riderName : s.trip.riderName + " · último sinal " + M.hora(p.updatedAt)), { permanent: !st.aoVivo || Boolean(parada(s)), direction: "top", offset: [0, -18] })
+        .bindTooltip(M.escapar(parada(s) ? s.trip.riderName + " · " + parada(s) : st.aoVivo ? s.trip.riderName : s.trip.riderName + tr(" · último sinal ", " · última señal ") + M.hora(p.updatedAt)), { permanent: !st.aoVivo || Boolean(parada(s)), direction: "top", offset: [0, -18] })
       pontos.push([p.latitude, p.longitude])
     }
     mapa.invalidateSize()
@@ -93,8 +96,8 @@
 
   M.acompanhar("viagem-publica",
     function (s) { conectado = true; desenhar(s) },
-    function (msg, jaRecebeu) { conectado = false; if (ultimo) mostrarSinal(ultimo); if (!jaRecebeu) { $("titulo").textContent = "Reconectando…"; $("detalhe").textContent = msg + " O mapa continuará tentando." } },
-    function (msg) { $("selo").textContent = "✓ ENCERRADO"; $("selo").className = "selo off"; $("titulo").textContent = "Acompanhamento encerrado"; $("trajeto").textContent = "Link encerrado"; $("detalhe").textContent = msg; camada.clearLayers() })
+    function (msg, jaRecebeu) { conectado = false; if (ultimo) mostrarSinal(ultimo); if (!jaRecebeu) { $("titulo").textContent = "Reconectando…"; $("detalhe").textContent = msg + tr(" O mapa continuará tentando.", " El mapa seguirá intentando.") } },
+    function (msg) { $("selo").textContent = tr("✓ ENCERRADO", "✓ TERMINADO"); $("selo").className = "selo off"; $("titulo").textContent = tr("Acompanhamento encerrado", "Seguimiento terminado"); $("trajeto").textContent = tr("Link encerrado", "Enlace cerrado"); $("detalhe").textContent = msg; camada.clearLayers() })
 })()
 </script>
 </body>

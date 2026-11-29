@@ -7,24 +7,26 @@
     testes: { url: "https://ixgrttjjzfuxkohuyatj.supabase.co", chave: "sb_publishable_I-GtG0bDrzkUknW6ISF2FA_vO3MbXMV" },
   }
   var AO_VIVO_MS = 90000
+  // Idioma de quem abre o link (/idioma.js, carregado antes deste arquivo).
+  var idioma = window.ManoIdioma || { es: false, local: "pt-BR", tr: function (pt) { return pt } }, tr = idioma.tr
 
-  function hora(ms) { return new Date(ms).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) }
+  function hora(ms) { return new Date(ms).toLocaleTimeString(idioma.local, { hour: "2-digit", minute: "2-digit" }) }
   function haQuanto(ms) {
     var min = Math.max(0, Math.round(ms / 60000))
-    if (min < 1) return "agora há pouco"
-    if (min < 60) return "há " + min + " min"
+    if (min < 1) return tr("agora há pouco", "hace un momento")
+    if (min < 60) return tr("há ", "hace ") + min + " min"
     var h = Math.floor(min / 60), resto = min % 60
-    return resto ? "há " + h + " h " + resto + " min" : "há " + h + " h"
+    return tr("há ", "hace ") + h + " h" + (resto ? " " + resto + " min" : "")
   }
 
   // Mesmas regras da página antiga: ao vivo até 90 s; depois, "sem sinal desde" com o horário do último ponto.
   function sinal(o) {
-    var perto = o.lugar ? ", perto de " + o.lugar : ""
-    if (o.encerrada) return { aoVivo: false, selo: "✓ VIAGEM ENCERRADA", texto: (o.encerradaEm ? "Viagem encerrada às " + hora(o.encerradaEm) + ". " : "Viagem encerrada. ") + "Por privacidade, a posição e o trajeto não aparecem mais." }
-    if (!o.atualizadoEm) return { aoVivo: false, selo: o.conectado ? "○ AGUARDANDO SINAL" : "○ RECONECTANDO", texto: "O mapa será atualizado assim que o celular enviar a primeira localização." }
+    var perto = o.lugar ? tr(", perto de ", ", cerca de ") + o.lugar : ""
+    if (o.encerrada) return { aoVivo: false, selo: tr("✓ VIAGEM ENCERRADA", "✓ VIAJE TERMINADO"), texto: (o.encerradaEm ? tr("Viagem encerrada às ", "Viaje terminado a las ") + hora(o.encerradaEm) + ". " : tr("Viagem encerrada. ", "Viaje terminado. ")) + tr("Por privacidade, a posição e o trajeto não aparecem mais.", "Por privacidad, la posición y el trayecto ya no se muestran.") }
+    if (!o.atualizadoEm) return { aoVivo: false, selo: o.conectado ? tr("○ AGUARDANDO SINAL", "○ ESPERANDO SEÑAL") : tr("○ RECONECTANDO", "○ RECONECTANDO"), texto: tr("O mapa será atualizado assim que o celular enviar a primeira localização.", "El mapa se actualizará en cuanto el celular envíe la primera ubicación.") }
     var idade = Math.max(0, o.agoraServidor - o.atualizadoEm)
-    if (idade <= AO_VIVO_MS && o.conectado) return { aoVivo: true, selo: "● AO VIVO", texto: "Posição atualizada agora" + perto + "." }
-    return { aoVivo: false, selo: o.conectado ? "○ SEM SINAL DESDE " + hora(o.atualizadoEm) : "○ RECONECTANDO", texto: "Sem sinal desde " + hora(o.atualizadoEm) + " (" + haQuanto(idade) + ")" + perto + ". O marcador mostra o último ponto recebido. Quando o sinal voltar, o trecho percorrido sem conexão aparece no mapa." }
+    if (idade <= AO_VIVO_MS && o.conectado) return { aoVivo: true, selo: tr("● AO VIVO", "● EN VIVO"), texto: tr("Posição atualizada agora", "Posición actualizada ahora") + perto + "." }
+    return { aoVivo: false, selo: o.conectado ? tr("○ SEM SINAL DESDE ", "○ SIN SEÑAL DESDE LAS ") + hora(o.atualizadoEm) : "○ RECONECTANDO", texto: tr("Sem sinal desde ", "Sin señal desde las ") + hora(o.atualizadoEm) + " (" + haQuanto(idade) + ")" + perto + tr(". O marcador mostra o último ponto recebido. Quando o sinal voltar, o trecho percorrido sem conexão aparece no mapa.", ". El marcador muestra el último punto recibido. Cuando vuelva la señal, el tramo recorrido sin conexión aparecerá en el mapa.") }
   }
 
   function escapar(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] }) }
@@ -34,7 +36,7 @@
   function acompanhar(funcao, aoReceber, aoFalhar, aoEncerrar) {
     var token = location.hash.slice(1)
     var amb = new URLSearchParams(location.search).get("ambiente") === "testes" ? ambientes.testes : ambientes.producao
-    if (!token) { aoFalhar("Este link de acompanhamento está incompleto.", false); return }
+    if (!token) { aoFalhar(tr("Este link de acompanhamento está incompleto.", "Este enlace de seguimiento está incompleto."), false); return }
     var recebeu = false, timer = 0, encerrado = false
     function parar() { clearInterval(timer); timer = 0 }
     function iniciar() { if (!timer && !encerrado) { timer = setInterval(buscar, 8000); buscar() } }
@@ -46,8 +48,9 @@
       fetch(amb.url + "/functions/v1/" + funcao, { method: "POST", cache: "no-store", signal: ctrl ? ctrl.signal : undefined, headers: { "content-type": "application/json", apikey: amb.chave }, body: JSON.stringify({ action: "snapshot", shareToken: token, routeVersion: rotaVersao }) })
         .then(function (r) { return r.json().catch(function () { return {} }).then(function (d) { return { r: r, d: d } }) })
         .then(function (x) {
-          if (x.r.status === 404 || x.r.status === 410) { encerrado = true; parar(); aoEncerrar(x.d.error || "Este acompanhamento terminou."); return }
-          if (!x.r.ok) throw new Error(x.d.error || "Sem conexão com o servidor agora.")
+          // O servidor explica em português; em espanhol vale a frase daqui.
+          if (x.r.status === 404 || x.r.status === 410) { encerrado = true; parar(); aoEncerrar(idioma.es ? "Este seguimiento terminó." : x.d.error || "Este acompanhamento terminou."); return }
+          if (!x.r.ok) throw new Error(idioma.es ? "Sin conexión con el servidor ahora." : x.d.error || "Sem conexão com o servidor agora.")
           recebeu = true
           if (x.d.status === "ended") { encerrado = true; parar() }
           if (x.d.routeUnchanged && rotaGuardada) { x.d.route = rotaGuardada.route; x.d.routeCoordinates = rotaGuardada.routeCoordinates }
@@ -55,7 +58,7 @@
           else { rotaVersao = x.d.routeVersion || null; rotaGuardada = { route: x.d.route, routeCoordinates: x.d.routeCoordinates } }
           aoReceber(x.d)
         })
-        .catch(function (e) { aoFalhar(e && e.name === "AbortError" ? "O servidor demorou a responder." : e && e.message ? e.message : "Acompanhamento indisponível.", recebeu) })
+        .catch(function (e) { aoFalhar(e && e.name === "AbortError" ? tr("O servidor demorou a responder.", "El servidor tardó en responder.") : e && e.message && !idioma.es ? e.message : tr("Acompanhamento indisponível.", "Seguimiento no disponible."), recebeu) })
         .then(function () { clearTimeout(limite) })
     }
     document.addEventListener("visibilitychange", function () { if (document.hidden) parar(); else iniciar() })
@@ -123,5 +126,5 @@
     return null
   }
 
-  window.MANO = { sinal: sinal, hora: hora, escapar: escapar, acompanhar: acompanhar, novoMapa: novoMapa, moto: moto, rumoDoRastro: rumoDoRastro, AO_VIVO_MS: AO_VIVO_MS }
+  window.MANO = { tr: tr, sinal: sinal, hora: hora, escapar: escapar, acompanhar: acompanhar, novoMapa: novoMapa, moto: moto, rumoDoRastro: rumoDoRastro, AO_VIVO_MS: AO_VIVO_MS }
 })()
