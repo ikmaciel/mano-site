@@ -4,21 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MANO — viagens de moto</title>
-<meta name="description" content="Navegação, comboio, acompanhamento e ajuda na estrada para quem viaja de moto.">
+<meta name="description" content="O app de quem viaja de moto: navegação com radares, comboio, acompanhamento ao vivo, ajuda na estrada, saúde da moto e motoclubes.">
 <link rel="icon" href="/mano.png">
 <link rel="stylesheet" href="/base.css?v=20261127">
-<link rel="stylesheet" href="/estilo.css?v=20261127">
+<link rel="stylesheet" href="/estilo.css?v=20261128">
 </head>
 <body>
+<header class="site">
+<nav aria-label="Site"><a href="/" aria-current="page">Início</a><a href="/privacidade/">Privacidade</a><a href="/termos/">Termos</a><a href="/excluir-conta/">Excluir conta</a><a id="link-painel" href="/painel-mano/" hidden>Painel</a></nav>
+<script>try{if(localStorage.getItem("mano-painel")==="1")document.getElementById("link-painel").hidden=false}catch(e){}</script>
+</header>
 <main>
-<header class="top"><img src="/mano.png" alt="Brasão do MANO"><div><strong>MANO</strong><span>Viaje sozinho. Nunca desacompanhado.</span></div></header>
-<nav aria-label="Documentos"><a href="/">Início</a><a href="/privacidade/">Privacidade</a><a href="/termos/">Termos</a><a href="/excluir-conta/">Excluir conta</a></nav>
+<div class="abertura">
+<img class="brasao" src="/brasao-mano.webp" width="480" height="572" alt="Brasão MANO Brotherhood">
 <h1>Viaje sozinho. Nunca desacompanhado.</h1>
-<p class="lead">O MANO é o aplicativo de quem viaja de moto: navegação com radares e limites de velocidade, comboio com os amigos, acompanhamento para quem fica em casa e pedido de ajuda à comunidade na estrada.</p>
+<p class="lead">O app de quem viaja de moto. Ele cuida da estrada, do grupo e da moto, para você só pilotar.</p>
+</div>
 <div class="card"><p><strong>Em breve no Google Play.</strong> Estamos em fase de testes.</p></div>
-<h2>Documentos</h2>
-<p><a href="/privacidade/">Política de privacidade</a> · <a href="/termos/">Termos de uso</a> · <a href="/excluir-conta/">Como excluir sua conta</a></p>
-<footer>Responsável: Igor Kolling Maciel · Contato: <a href="mailto:privacidade@manobrotherhood.com">privacidade@manobrotherhood.com</a></footer>
+<h2>O que o MANO faz</h2>
+<ul class="recursos">
+<li><strong>Navegação feita para moto</strong><span>Radares, lombadas e limite da via avisados em voz, e a rota se refaz na hora se você sair do caminho.</span></li>
+<li><strong>Comboio</strong><span>Encontro marcado, todos no mesmo mapa até a chegada, e quem se atrasou é guiado até alcançar o grupo.</span></li>
+<li><strong>Quem fica em casa acompanha</strong><span>Um link mostra a viagem ao vivo para a família, inclusive em caso de alerta de queda.</span></li>
+<li><strong>Ajuda na estrada</strong><span>Peça ajuda aos motociclistas perto de você. Quem ajuda ganha o reconhecimento no colete.</span></li>
+<li><strong>Saúde da moto</strong><span>Manutenção, gastos e consumo num lugar só, com gráficos e previsão da próxima troca.</span></li>
+<li><strong>Colete e motoclube</strong><span>Quilômetros, conquistas e patches no seu colete. O clube tem colete próprio, organograma e mural.</span></li>
+<li><strong>Planeje com a IA</strong><span>Conecte o MANO à sua IA, monte a viagem conversando e o trajeto já aparece no app.</span></li>
+</ul>
 </main>
+<footer class="site">Responsável: Igor Kolling Maciel · Contato: <a href="mailto:privacidade@manobrotherhood.com">privacidade@manobrotherhood.com</a></footer>
 </body>
 </html>

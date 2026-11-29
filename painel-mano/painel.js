@@ -51,7 +51,9 @@
     var r = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("senha").value })
     if (r.error) $("erro-entrar").textContent = "Não foi possível entrar: confira e-mail e senha."
   }
-  $("sair").onclick = async function () { await sb.auth.signOut(); location.reload() }
+  // Marca deste navegador para o site mostrar o atalho "Painel" no menu. Só atalho: o servidor confere o acesso sempre.
+  function marcarSuperadmin(sim) { try { if (sim) localStorage.setItem("mano-painel", "1"); else localStorage.removeItem("mano-painel") } catch (e) {} }
+  $("sair").onclick = async function () { marcarSuperadmin(false); await sb.auth.signOut(); location.reload() }
 
   async function iniciar() {
     var s = (await sb.auth.getSession()).data.session
@@ -62,8 +64,9 @@
     try {
       await rpc("admin_web_adoption", { p_days: 7 })
     } catch (e) {
-      mostrar("sem-acesso", true); mostrar("painel", false); return
+      marcarSuperadmin(false); mostrar("sem-acesso", true); mostrar("painel", false); return
     }
+    marcarSuperadmin(true)
     mostrar("sem-acesso", false)
     mostrar("painel", true)
     abrir("adesao")
