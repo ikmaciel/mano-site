@@ -5,31 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>MANO — Conta confirmada</title>
+<meta name="titulo-es" content="MANO — Cuenta confirmada">
 <link rel="icon" href="/mano.png">
 <link rel="stylesheet" href="/base.css?v=20261127">
 <link rel="stylesheet" href="/estilo.css?v=20261129">
 </head>
 <body>
+<header class="site"><a class="marca" href="/"><img src="/mano.png" alt="" width="56" height="56"><span><strong>MANO</strong><span data-es="Viaja solo. Nunca sin compañía.">Viaje sozinho. Nunca desacompanhado.</span></span></a></header>
 <main>
-<header class="top"><img src="/mano.png" alt="Brasão do MANO"><div><strong>MANO</strong><span>Viaje sozinho. Nunca desacompanhado.</span></div></header>
-<h1 id="titulo">Conta confirmada</h1>
-<p id="texto">Seu e-mail foi confirmado. Volte ao MANO e entre com o seu e-mail e a sua senha.</p>
-<a class="action" id="abrir" href="mano://">Abrir o MANO</a>
-<p id="dica">Se o botão não abrir o app, abra o MANO pelo ícone do celular.</p>
+<h1 id="titulo" data-es="Cuenta confirmada">Conta confirmada</h1>
+<p id="texto" data-es="Tu correo fue confirmado. Vuelve a MANO y entra con tu correo y tu contraseña.">Seu e-mail foi confirmado. Volte ao MANO e entre com o seu e-mail e a sua senha.</p>
+<a class="action" id="abrir" href="mano://" data-es="Abrir MANO">Abrir o MANO</a>
+<p id="dica" data-es="Si el botón no abre la app, abre MANO desde el ícono del celular.">Se o botão não abrir o app, abra o MANO pelo ícone do celular.</p>
 </main>
+<script src="/idioma.js?v=20261129"></script>
 <script>
 // U-T2 (roteiro de 17/10/2026): o link de confirmação do cadastro levava ao site antigo. O Supabase devolve
 // a sessão ou o erro depois do "#"; esta página não usa a sessão e apaga o "#" do endereço.
 (function () {
+  var tr = window.ManoIdioma.tr
   var dados = new URLSearchParams(location.hash.slice(1))
   var testes = new URLSearchParams(location.search).get("ambiente") === "testes"
   if (location.hash) history.replaceState(null, "", location.pathname + location.search)
   document.getElementById("abrir").href = testes ? "mano-testes://" : "mano://"
   if (dados.get("error")) {
-    document.getElementById("titulo").textContent = "Link vencido ou já usado"
+    document.getElementById("titulo").textContent = tr("Link vencido ou já usado", "Enlace vencido o ya usado")
     document.getElementById("texto").textContent = dados.get("error_code") === "otp_expired"
-      ? "Este link de confirmação venceu. No MANO, toque em Criar conta com o mesmo e-mail para receber outro link."
-      : "Não foi possível confirmar com este link. Se você já confirmou, basta entrar no MANO com o seu e-mail e a sua senha."
+      ? tr("Este link de confirmação venceu. No MANO, toque em Criar conta com o mesmo e-mail para receber outro link.", "Este enlace de confirmación venció. En MANO, toca Crear cuenta con el mismo correo para recibir otro enlace.")
+      : tr("Não foi possível confirmar com este link. Se você já confirmou, basta entrar no MANO com o seu e-mail e a sua senha.", "No fue posible confirmar con este enlace. Si ya confirmaste, solo entra en MANO con tu correo y tu contraseña.")
   }
 })()
 </script>

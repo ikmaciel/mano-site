@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MANO — Convite para um comboio</title>
+<meta name="titulo-es" content="MANO — Invitación a una caravana">
 <meta name="description" content="Você recebeu um convite para um comboio no MANO. Abra no app para pedir para entrar.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/mano.png">
@@ -11,25 +12,27 @@
 <link rel="stylesheet" href="/estilo.css?v=20261129">
 </head>
 <body>
+<header class="site"><a class="marca" href="/"><img src="/mano.png" alt="" width="56" height="56"><span><strong>MANO</strong><span data-es="Viaja solo. Nunca sin compañía.">Viaje sozinho. Nunca desacompanhado.</span></span></a></header>
 <main>
-<header class="top"><img src="/mano.png" alt="Brasão do MANO"><div><strong>MANO</strong><span>Viaje sozinho. Nunca desacompanhado.</span></div></header>
-<h1>Convite para um comboio</h1>
+<h1 data-es="Invitación a una caravana">Convite para um comboio</h1>
 <div id="valido" hidden>
-<p>Toque no botão para abrir o convite no MANO e pedir para entrar. Quem organiza aprova, e as posições só aparecem depois do aceite.</p>
-<a class="action" id="abrir" href="#">Abrir no MANO</a>
-<section><h2>Ainda não tem o MANO?</h2>
-<p id="instalar-texto">Instale o app e depois <strong>volte à conversa e toque de novo no link do convite</strong>. O MANO abre direto no comboio.</p>
-<a class="action secondary" id="loja" href="https://play.google.com/store/apps/details?id=com.manobrotherhood.app">Instalar pela Google Play</a>
-<p id="iphone" hidden>Por enquanto, o MANO está disponível só para Android.</p>
+<p data-es="Toca el botón para abrir la invitación en MANO y pedir entrar. Quien organiza aprueba, y las posiciones solo aparecen después de la aceptación.">Toque no botão para abrir o convite no MANO e pedir para entrar. Quem organiza aprova, e as posições só aparecem depois do aceite.</p>
+<a class="action" id="abrir" href="#" data-es="Abrir en MANO">Abrir no MANO</a>
+<section><h2 data-es="¿Todavía no tienes MANO?">Ainda não tem o MANO?</h2>
+<p id="instalar-texto" data-es="Instala la app y después &lt;strong&gt;vuelve a la conversación y toca de nuevo el enlace de la invitación&lt;/strong&gt;. MANO abre directo en la caravana.">Instale o app e depois <strong>volte à conversa e toque de novo no link do convite</strong>. O MANO abre direto no comboio.</p>
+<a class="action secondary" id="loja" href="https://play.google.com/store/apps/details?id=com.manobrotherhood.app" data-es="Instalar desde Google Play">Instalar pela Google Play</a>
+<p id="iphone" hidden data-es="Por ahora, MANO está disponible solo para Android.">Por enquanto, o MANO está disponível só para Android.</p>
 </section>
 </div>
 <div id="invalido" hidden>
-<p>Este link de convite está incompleto. Peça a quem organizou o comboio para mandar o convite de novo pelo MANO.</p>
+<p data-es="Este enlace de invitación está incompleto. Pide a quien organizó la caravana que envíe la invitación de nuevo desde MANO.">Este link de convite está incompleto. Peça a quem organizou o comboio para mandar o convite de novo pelo MANO.</p>
 </div>
-<footer>Dúvidas: <a href="mailto:privacidade@manobrotherhood.com">privacidade@manobrotherhood.com</a></footer>
 </main>
+<footer class="site"><span data-es="Dudas:">Dúvidas:</span> <a href="mailto:privacidade@manobrotherhood.com">privacidade@manobrotherhood.com</a></footer>
+<script src="/idioma.js?v=20261129"></script>
 <script>
 (function () {
+  var tr = window.ManoIdioma.tr
   var params = new URLSearchParams(location.search)
   var code = (params.get("codigo") || "").trim().toUpperCase()
   if (!/^[A-Z0-9]{4,16}$/.test(code)) { document.getElementById("invalido").hidden = false; return }
@@ -47,7 +50,7 @@
   document.getElementById("abrir").href = link
   if (testes) {
     document.getElementById("loja").hidden = true
-    document.getElementById("instalar-texto").textContent = "Instale o MANO Testes e depois volte à conversa e toque de novo no link do convite."
+    document.getElementById("instalar-texto").textContent = tr("Instale o MANO Testes e depois volte à conversa e toque de novo no link do convite.", "Instala MANO Testes y después vuelve a la conversación y toca de nuevo el enlace de la invitación.")
   }
   if (iphone) { document.getElementById("abrir").hidden = true; document.getElementById("loja").hidden = true; document.getElementById("iphone").hidden = false }
   // Tenta abrir sozinho uma vez; se o app não existir, a página continua com as instruções.

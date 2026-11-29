@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MANO — Trajeto salvo</title>
+<meta name="titulo-es" content="MANO — Trayecto guardado">
 <meta name="description" content="A IA salvou um trajeto no seu MANO. Abra no app para ver no mapa e iniciar a viagem.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/mano.png">
@@ -11,26 +12,28 @@
 <link rel="stylesheet" href="/estilo.css?v=20261129">
 </head>
 <body>
+<header class="site"><a class="marca" href="/"><img src="/mano.png" alt="" width="56" height="56"><span><strong>MANO</strong><span data-es="Viaja solo. Nunca sin compañía.">Viaje sozinho. Nunca desacompanhado.</span></span></a></header>
 <main>
-<header class="top"><img src="/mano.png" alt="Brasão do MANO"><div><strong>MANO</strong><span>Viaje sozinho. Nunca desacompanhado.</span></div></header>
-<h1>Trajeto salvo no MANO</h1>
+<h1 data-es="Trayecto guardado en MANO">Trajeto salvo no MANO</h1>
 <div id="valido" hidden>
-<p>Toque no botão para abrir o trajeto no MANO. De lá você vê no mapa, ajusta e inicia a viagem. Ele também fica em <strong>Trajetos</strong>.</p>
-<a class="action" id="abrir" href="#">Abrir no MANO</a>
-<p id="computador" hidden>Está no computador? Abra este link no celular onde o MANO está instalado, ou procure o trajeto em Trajetos, no app.</p>
-<section id="sem-app"><h2>Ainda não tem o MANO?</h2>
-<p id="instalar-texto">Instale o app, entre com a mesma conta que você ligou na IA e <strong>toque de novo neste link</strong>.</p>
-<a class="action secondary" id="loja" href="https://play.google.com/store/apps/details?id=com.manobrotherhood.app">Instalar pela Google Play</a>
-<p id="iphone" hidden>Por enquanto, o MANO está disponível só para Android.</p>
+<p data-es="Toca el botón para abrir el trayecto en MANO. Desde ahí lo ves en el mapa, lo ajustas e inicias el viaje. También queda en &lt;strong&gt;Trayectos&lt;/strong&gt;.">Toque no botão para abrir o trajeto no MANO. De lá você vê no mapa, ajusta e inicia a viagem. Ele também fica em <strong>Trajetos</strong>.</p>
+<a class="action" id="abrir" href="#" data-es="Abrir en MANO">Abrir no MANO</a>
+<p id="computador" hidden data-es="¿Estás en la computadora? Abre este enlace en el celular donde está instalado MANO, o busca el trayecto en Trayectos, en la app.">Está no computador? Abra este link no celular onde o MANO está instalado, ou procure o trajeto em Trajetos, no app.</p>
+<section id="sem-app"><h2 data-es="¿Todavía no tienes MANO?">Ainda não tem o MANO?</h2>
+<p id="instalar-texto" data-es="Instala la app, entra con la misma cuenta que conectaste a la IA y &lt;strong&gt;toca de nuevo este enlace&lt;/strong&gt;.">Instale o app, entre com a mesma conta que você ligou na IA e <strong>toque de novo neste link</strong>.</p>
+<a class="action secondary" id="loja" href="https://play.google.com/store/apps/details?id=com.manobrotherhood.app" data-es="Instalar desde Google Play">Instalar pela Google Play</a>
+<p id="iphone" hidden data-es="Por ahora, MANO está disponible solo para Android.">Por enquanto, o MANO está disponível só para Android.</p>
 </section>
 </div>
 <div id="invalido" hidden>
-<p>Este link de trajeto está incompleto. Abra o MANO e procure o trajeto em Trajetos.</p>
+<p data-es="Este enlace de trayecto está incompleto. Abre MANO y busca el trayecto en Trayectos.">Este link de trajeto está incompleto. Abra o MANO e procure o trajeto em Trajetos.</p>
 </div>
-<footer>Dúvidas: <a href="mailto:privacidade@manobrotherhood.com">privacidade@manobrotherhood.com</a></footer>
 </main>
+<footer class="site"><span data-es="Dudas:">Dúvidas:</span> <a href="mailto:privacidade@manobrotherhood.com">privacidade@manobrotherhood.com</a></footer>
+<script src="/idioma.js?v=20261129"></script>
 <script>
 (function () {
+  var tr = window.ManoIdioma.tr
   var params = new URLSearchParams(location.search)
   var id = (params.get("id") || "").trim()
   if (!/^[0-9]{1,15}$/.test(id)) { document.getElementById("invalido").hidden = false; return }
@@ -48,7 +51,7 @@
   document.getElementById("abrir").href = link
   if (testes) {
     document.getElementById("loja").hidden = true
-    document.getElementById("instalar-texto").textContent = "Instale o MANO Testes, entre com a mesma conta que você ligou na IA e toque de novo neste link."
+    document.getElementById("instalar-texto").textContent = tr("Instale o MANO Testes, entre com a mesma conta que você ligou na IA e toque de novo neste link.", "Instala MANO Testes, entra con la misma cuenta que conectaste a la IA y toca de nuevo este enlace.")
   }
   if (iphone) { document.getElementById("abrir").hidden = true; document.getElementById("loja").hidden = true; document.getElementById("iphone").hidden = false }
   else if (!android) { document.getElementById("abrir").hidden = true; document.getElementById("computador").hidden = false }
