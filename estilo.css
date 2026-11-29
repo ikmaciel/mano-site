@@ -23,6 +23,7 @@ header.top span,.marca span span{display:block;color:var(--mano-muted);font-size
 h1{font-family:var(--mano-font-title);font-size:clamp(1.75rem,5vw,2.25rem);line-height:1.15;margin:var(--mano-space-6) 0 var(--mano-space-1)}
 h2{font-size:1.25rem;line-height:1.3;margin:var(--mano-space-8) 0 var(--mano-space-2)}
 p.version{color:var(--mano-muted);margin-top:0}
+.aviso-traducao{color:var(--mano-muted);font-size:.9375rem}
 nav{display:flex;gap:var(--mano-space-1) var(--mano-space-4);flex-wrap:wrap;margin:var(--mano-space-3) 0 var(--mano-space-1)}
 nav a{display:inline-flex;min-block-size:48px;align-items:center}
 nav a[aria-current="page"]{font-weight:700;text-decoration:none}
