@@ -196,7 +196,7 @@
   function editarMembro(m) {
     var opcoes = Object.keys(cargos).map(function (c) { return '<option value="' + c + '"' + (m.role === c ? " selected" : "") + ">" + cargos[c] + "</option>" }).join("")
     var situacoes = ["approved", "pending", "rejected", "suspended"].map(function (s) { return '<option value="' + s + '"' + (m.approvalStatus === s ? " selected" : "") + ">" + s + "</option>" }).join("")
-    janela(m.displayName + " · " + m.clubName, '<label>Acesso no app<select id="m-cargo">' + opcoes + '</select></label><label>Situação<select id="m-situacao">' + situacoes + "</select></label><p class=\"fraco\">Dar \"Presidente / líder\" aqui passa a presidência na hora, sem pedir aceite.</p>",
+    janela(m.displayName + " · " + m.clubName, '<label>Acesso no app<select id="m-cargo">' + opcoes + '</select></label><label>Situação<select id="m-situacao">' + situacoes + "</select></label><p class=\"fraco\">Dar \"Responsável\" aqui passa a responsabilidade na hora, sem pedir aceite.</p>",
       async function (motivo) {
         await rpc("mobile_platform_manage_member", { target_member_id: m.id, target_role: $("m-cargo").value, target_approval_status: $("m-situacao").value, target_billing_status: m.billingStatus, target_reason: motivo })
         carregarMembros({ id: m.clubId, name: m.clubName })
@@ -206,7 +206,7 @@
     try {
       var r = await rpc("mobile_platform_admin_page", { target_section: "group_requests", target_query: "", target_filter: "all", target_page: 1, target_page_size: 50 })
       $("pedidos-grupos").innerHTML = r.items.length ? r.items.map(function (p) {
-        return '<div class="item"><div class="texto"><b>' + esc(p.clubName) + "</b>" + esc(p.groupType) + " · " + esc(p.city) + "<br>Presidente: " + esc(p.presidentName) + " (" + esc(p.presidentEmail) + ")<br><span class=\"fraco\">" + esc(p.evidenceNote || "") + " · " + data(p.createdAt) + '</span></div><div class="acoes"><button class="botao" data-aprovar="' + p.id + '">Aprovar</button><button class="botao claro" data-recusar="' + p.id + '">Recusar</button></div></div>'
+        return '<div class="item"><div class="texto"><b>' + esc(p.clubName) + "</b>" + esc(p.groupType) + " · " + esc(p.city) + "<br>Responsável indicado: " + esc(p.presidentName) + " (" + esc(p.presidentEmail) + ")<br><span class=\"fraco\">" + esc(p.evidenceNote || "") + " · " + data(p.createdAt) + '</span></div><div class="acoes"><button class="botao" data-aprovar="' + p.id + '">Aprovar</button><button class="botao claro" data-recusar="' + p.id + '">Recusar</button></div></div>'
       }).join("") : '<p class="fraco">Nenhum pedido.</p>'
     } catch (e) { falha("pedidos-grupos", e) }
     try {
