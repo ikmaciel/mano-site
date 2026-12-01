@@ -32,6 +32,7 @@
     $("janela-corpo").innerHTML = corpo
     $("janela-motivo").value = ""
     $("janela-erro").textContent = ""
+    $("janela-ok").textContent = "Salvar"
     var d = $("janela")
     d.showModal()
     $("janela-ok").onclick = async function (ev) {
@@ -75,6 +76,7 @@
 
   // ---------- Abas ----------
   var estrada = window.painelNaEstrada({ rpc: rpc, esc: esc, num: num })
+  var entregar = window.painelEntregar({ rpc: rpc, esc: esc, num: num, janela: janela, testes: amb === ambientes.testes })
   document.querySelectorAll(".abas button").forEach(function (b) { b.onclick = function () { abrir(b.dataset.aba) } })
   function abrir(aba) {
     document.querySelectorAll(".abas button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.aba === aba)) })
@@ -83,7 +85,7 @@
     if (carregadas[aba]) { if (aba === "adesao" && mapa) mapa.resize(); return }
     carregadas[aba] = true
     if (aba === "adesao") carregarAdesao()
-    if (aba === "grupos") { carregarGrupos(); carregarPedidos() }
+    if (aba === "grupos") { entregar.abrir(); carregarGrupos(); carregarPedidos() }
     if (aba === "usuarios") { carregarUsuarios(true); carregarAdmins() }
     if (aba === "denuncias") { carregarDenuncias(); carregarEventos() }
     if (aba === "adesivos") carregarAdesivos(true)
@@ -180,7 +182,7 @@
       async function (motivo) { await salvarGrupo(Object.assign({}, g, { status: pausar ? "suspended" : "approved" }), motivo); carregarGrupos() })
   }
   // Decisão 499: Capitão de estrada virou cargo do clube; aqui só o acesso no app.
-  var cargos = { president: "Presidente / líder", admin: "Administrador", member: "Integrante" }
+  var cargos = { president: "Responsável", admin: "Administrador", member: "Integrante" }
   async function carregarMembros(g) {
     var alvo = "membros-" + g.id
     try {
