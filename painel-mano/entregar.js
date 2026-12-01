@@ -1,0 +1,134 @@
+// Entregar um clube (decisão 542 do app, 01/12/2026). A lista de motoclubes do Brasil fica só aqui, no painel; o clube
+// só nasce no MANO quando quem recebeu o link aceita, já como presidente. Link de 30 dias e um aceite.
+window.painelEntregar = function (ajuda) {
+  var $ = function (id) { return document.getElementById(id) }
+  var esc = ajuda.esc, num = ajuda.num, rpc = ajuda.rpc, janela = ajuda.janela
+  var UFS = "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" ")
+  var TIPOS = { motoclube: "Motoclube", motogrupo: "Motogrupo", motocoletivo: "Motocoletivo" }
+  var pagina = 1, porId = {}, temporizador = null
+
+  $("uf-entrega").insertAdjacentHTML("beforeend", UFS.map(function (u) { return '<option value="' + u + '">' + u + "</option>" }).join(""))
+
+  // O link abre a página do site, que leva ao app; o APK de testes (HML) usa outro endereço.
+  function link(token) {
+    var base = /manobrotherhood\.com$/.test(location.hostname) ? location.origin : "https://manobrotherhood.com"
+    return base + "/clube/entrar/?convite=" + encodeURIComponent(token) + (ajuda.testes ? "&app=testes" : "")
+  }
+  function ate(valor) { return new Date(valor).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) }
+  function mensagem(nome, token, vence) {
+    return "Convite para administrar o " + nome + " no MANO. Toque no link, entre com a sua conta e aceite; você vira presidente e monta os cargos do clube. Vale até " + ate(vence) + ".\n" + link(token)
+  }
+  function lugar(k) { return [k.city, k.uf].filter(Boolean).join(" - ") }
+
+  async function carregar(doZero) {
+    if (doZero) { pagina = 1; porId = {} }
+    try {
+      var r = await rpc("mobile_platform_club_catalog_page", { target_query: $("busca-entrega").value, target_filter: $("filtro-entrega").value, target_uf: $("uf-entrega").value, target_page: pagina, target_page_size: 30 })
+      $("total-entrega").textContent = num(r.total) + " clube(s)"
+      var html = r.items.map(function (k) {
+        porId[k.id] = k
+        var selo, acoes
+        if (k.status === "delivered") {
+          selo = '<span class="selo ok">Entregue</span>'
+          acoes = ""
+        } else if (k.status === "invited") {
+          selo = '<span class="selo alerta">Convidado · vale até ' + ate(k.expiresAt) + "</span>"
+          acoes = '<button class="botao" data-whats="' + k.id + '">WhatsApp</button><button class="botao claro" data-copiar="' + k.id + '">Copiar link</button><button class="botao claro" data-cancelar="' + k.id + '">Cancelar</button>'
+        } else {
+          selo = ""
+          acoes = '<button class="botao" data-gerar="' + k.id + '">Gerar link</button>'
+        }
+        return '<div class="item"><div class="texto"><b>' + esc(k.name) + "</b>" + esc(lugar(k)) + (selo ? "<br>" + selo : "") + (k.clubName && k.clubName !== k.name ? '<br><span class="fraco">No app: ' + esc(k.clubName) + "</span>" : "") + '</div><div class="acoes">' + acoes + "</div></div>"
+      }).join("")
+      if (doZero) $("lista-entrega").innerHTML = html || '<p class="fraco">Nenhum clube com esse filtro.</p>'
+      else $("lista-entrega").insertAdjacentHTML("beforeend", html)
+      $("mais-entrega").hidden = pagina * 30 >= r.total
+    } catch (e) { $("lista-entrega").innerHTML = '<p class="erro">' + esc(e.message || e) + "</p>" }
+  }
+
+  function formulario(k) {
+    var tipos = Object.keys(TIPOS).map(function (t) { return '<option value="' + t + '">' + TIPOS[t] + "</option>" }).join("")
+    return '<label>Nome<input id="e-nome" value="' + esc(k ? k.name : "") + '" required minlength="2" maxlength="120"></label>' +
+      '<label>Cidade<input id="e-cidade" value="' + esc(k ? lugar(k) : "") + '" maxlength="120"></label>' +
+      '<label>Tipo<select id="e-tipo">' + tipos + "</select></label>" +
+      '<label>Mensalidade<select id="e-cobranca"><option value="free">Gratuito</option><option value="paid">Assinatura da Play</option></select></label>'
+  }
+  function gerar(k) {
+    janela(k ? "Entregar " + k.name : "Clube fora da lista", formulario(k), async function (motivo) {
+      var nome = $("e-nome").value.trim()
+      if (nome.length < 2) throw new Error("Escreva o nome do clube.")
+      var r = await rpc("mobile_platform_create_club_invite", { target_catalog_id: k ? k.id : null, target_name: nome, target_group_type: $("e-tipo").value, target_city: $("e-cidade").value.trim(), target_motto: "", target_billing_mode: $("e-cobranca").value, target_reason: motivo })
+      porId.novo = { name: r.name, token: r.token, expiresAt: r.expiresAt }
+      $("pronto-entrega").innerHTML = '<div class="item"><div class="texto"><b>Link pronto: ' + esc(r.name) + "</b>Vale até " + ate(r.expiresAt) + '. Mande agora; ele também fica em Convidados.</div><div class="acoes"><button class="botao" data-whats="novo">WhatsApp</button><button class="botao claro" data-copiar="novo">Copiar link</button></div></div>'
+      carregar(true)
+    })
+    $("janela-ok").textContent = "Gerar link"
+  }
+  // Abre o WhatsApp com a mensagem pronta; a pessoa escolhe o contato lá.
+  function compartilhar(nome, token, vence) {
+    window.open("https://wa.me/?text=" + encodeURIComponent(mensagem(nome, token, vence)), "_blank", "noopener")
+  }
+
+  $("lista-entrega").onclick = $("pronto-entrega").onclick = async function (ev) {
+    var b = ev.target.closest("button")
+    if (!b) return
+    var k = porId[b.dataset.gerar || b.dataset.whats || b.dataset.copiar || b.dataset.cancelar]
+    if (!k) return
+    if (b.dataset.gerar) gerar(k)
+    if (b.dataset.whats) compartilhar(k.name, k.token, k.expiresAt)
+    if (b.dataset.copiar) {
+      try { await navigator.clipboard.writeText(mensagem(k.name, k.token, k.expiresAt)); b.textContent = "Copiado" } catch (e) { window.prompt("Copie o link:", link(k.token)) }
+    }
+    if (b.dataset.cancelar) {
+      janela("Cancelar o link de " + k.name, "<p>O link para de valer e o clube volta a Disponível.</p>", async function (motivo) {
+        await rpc("mobile_platform_cancel_club_invite", { target_invite_id: k.inviteId, target_reason: motivo }); carregar(true)
+      })
+      $("janela-ok").textContent = "Cancelar link"
+    }
+  }
+  $("clube-fora").onclick = function () { gerar(null) }
+  $("mais-entrega").onclick = function () { pagina++; carregar(false) }
+  $("busca-entrega").oninput = function () { clearTimeout(temporizador); temporizador = setTimeout(function () { carregar(true) }, 300) }
+  $("uf-entrega").onchange = $("filtro-entrega").onchange = function () { carregar(true) }
+
+  // Importar: CSV com cabeçalho (clube/nome, cidade, uf), separado por ; ou vírgula. Repetidos são ignorados no servidor.
+  function lerCsv(texto) {
+    var linhas = texto.replace(/^﻿/, "").split(/\r?\n/).filter(function (l) { return l.trim() })
+    if (!linhas.length) return []
+    var sep = (linhas[0].match(/;/g) || []).length >= (linhas[0].match(/,/g) || []).length ? ";" : ","
+    function campos(l) {
+      var saida = [], atual = "", aspas = false
+      for (var i = 0; i < l.length; i++) {
+        var c = l[i]
+        if (c === '"') { if (aspas && l[i + 1] === '"') { atual += '"'; i++ } else aspas = !aspas }
+        else if (c === sep && !aspas) { saida.push(atual); atual = "" }
+        else atual += c
+      }
+      saida.push(atual)
+      return saida.map(function (x) { return x.trim() })
+    }
+    var cab = campos(linhas[0]).map(function (x) { return x.toLowerCase() })
+    var iNome = cab.findIndex(function (x) { return /clube|nome|grupo/.test(x) }), iCidade = cab.indexOf("cidade"), iUf = cab.findIndex(function (x) { return x === "uf" || x === "estado" })
+    if (iNome < 0) throw new Error("O arquivo precisa de uma coluna com o nome do clube (Motoclube ou Nome).")
+    return linhas.slice(1).map(campos).map(function (c) {
+      return { name: (c[iNome] || "").replace(/[´`]/g, "'"), city: iCidade >= 0 ? c[iCidade] || "" : "", uf: iUf >= 0 ? c[iUf] || "" : "" }
+    }).filter(function (x) { return x.name.length >= 2 })
+  }
+  $("arquivo-entrega").onchange = async function () {
+    var arquivo = this.files[0]
+    this.value = ""
+    if (!arquivo) return
+    var aviso = $("total-entrega")
+    try {
+      var linhas = lerCsv(await arquivo.text()), novos = 0
+      for (var i = 0; i < linhas.length; i += 1000) {
+        aviso.textContent = "Importando " + num(Math.min(i + 1000, linhas.length)) + " de " + num(linhas.length) + "…"
+        novos += await rpc("mobile_platform_import_club_catalog", { target_rows: linhas.slice(i, i + 1000) })
+      }
+      window.alert(num(novos) + " clube(s) novo(s) na lista. " + num(linhas.length - novos) + " já estavam.")
+      carregar(true)
+    } catch (e) { aviso.textContent = ""; window.alert("Não foi possível importar: " + (e.message || e)) }
+  }
+
+  return { abrir: function () { carregar(true) } }
+}

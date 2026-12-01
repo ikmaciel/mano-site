@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MANO — Convite para administrar um clube</title>
+<meta name="titulo-es" content="MANO — Invitación para administrar un club">
+<meta name="description" content="Você recebeu um convite para administrar um clube no MANO. Abra no app para aceitar.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/mano.png">
+<link rel="stylesheet" href="/base.css?v=20261127">
+<link rel="stylesheet" href="/estilo.css?v=20261129">
+</head>
+<body>
+<header class="site"><a class="marca" href="/"><img src="/mano.png" alt="" width="56" height="56"><span><strong>MANO</strong><span data-es="Viaja solo. Nunca sin compañía.">Viaje sozinho. Nunca desacompanhado.</span></span></a></header>
+<main>
+<h1 data-es="Invitación para administrar un club">Convite para administrar um clube</h1>
+<div id="valido" hidden>
+<p data-es="Toca el botón para abrir la invitación en MANO. Al aceptar, el club aparece en la app y tú pasas a ser presidente: armas los cargos e invitas a los integrantes.">Toque no botão para abrir o convite no MANO. Ao aceitar, o clube aparece no app com você de presidente: você monta os cargos e chama os integrantes.</p>
+<a class="action" id="abrir" href="#" data-es="Abrir en MANO">Abrir no MANO</a>
+<section><h2 data-es="¿Todavía no tienes MANO?">Ainda não tem o MANO?</h2>
+<p id="instalar-texto" data-es="Instala la app y después &lt;strong&gt;vuelve a la conversación y toca de nuevo el enlace de la invitación&lt;/strong&gt;. MANO abre directo en la invitación.">Instale o app e depois <strong>volte à conversa e toque de novo no link do convite</strong>. O MANO abre direto no convite.</p>
+<a class="action secondary" id="loja" href="https://play.google.com/store/apps/details?id=com.manobrotherhood.app" data-es="Instalar desde Google Play">Instalar pela Google Play</a>
+<p id="iphone" hidden data-es="Por ahora, MANO está disponible solo para Android.">Por enquanto, o MANO está disponível só para Android.</p>
+</section>
+</div>
+<div id="invalido" hidden>
+<p data-es="Este enlace de invitación está incompleto. Pide a quien te lo envió una invitación nueva.">Este link de convite está incompleto. Peça um convite novo a quem enviou.</p>
+</div>
+</main>
+<footer class="site"><span data-es="Dudas:">Dúvidas:</span> <a href="mailto:privacidade@manobrotherhood.com">privacidade@manobrotherhood.com</a></footer>
+<script src="/idioma.js?v=20261129"></script>
+<script>
+(function () {
+  var tr = window.ManoIdioma.tr
+  var params = new URLSearchParams(location.search)
+  var code = (params.get("convite") || "").trim()
+  if (!/^[A-Za-z0-9]{20,40}$/.test(code)) { document.getElementById("invalido").hidden = false; return }
+  document.getElementById("valido").hidden = false
+  // O APK de testes (MANO Testes) usa outro endereço e outro pacote.
+  var testes = params.get("app") === "testes"
+  var scheme = testes ? "mano-testes" : "mano"
+  var pkg = testes ? "com.manobrotherhood.app.test" : "com.manobrotherhood.app"
+  var android = /Android/i.test(navigator.userAgent)
+  var iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+  var deep = scheme + "://clube?convite=" + encodeURIComponent(code)
+  // No Android, o intent abre o app; se ele não estiver instalado, volta para esta página em vez de mostrar erro.
+  var fallback = location.origin + location.pathname + "?" + params.toString() + "#sem-app"
+  var link = android ? "intent://clube?convite=" + encodeURIComponent(code) + "#Intent;scheme=" + scheme + ";package=" + pkg + ";S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end" : deep
+  document.getElementById("abrir").href = link
+  if (testes) {
+    document.getElementById("loja").hidden = true
+    document.getElementById("instalar-texto").textContent = tr("Instale o MANO Testes e depois volte à conversa e toque de novo no link do convite.", "Instala MANO Testes y después vuelve a la conversación y toca de nuevo el enlace de la invitación.")
+  }
+  if (iphone) { document.getElementById("abrir").hidden = true; document.getElementById("loja").hidden = true; document.getElementById("iphone").hidden = false }
+  // Tenta abrir sozinho uma vez; se o app não existir, a página continua com as instruções.
+  if (android && location.hash !== "#sem-app") location.href = link
+})()
+</script>
+</body>
+</html>
