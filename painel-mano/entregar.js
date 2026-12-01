@@ -67,7 +67,6 @@ window.painelEntregar = function (ajuda) {
           selo = ""
           acoes = '<button class="botao" data-gerar="' + k.id + '">Gerar link</button><button class="botao claro" data-ligar="' + k.id + '">Já está no MANO</button>'
         }
-        if (k.pendingRequests) selo = (selo ? selo + " " : "") + '<span class="selo alerta">' + num(k.pendingRequests) + " pedido(s) para administrar</span>"
         return '<div class="item"><div class="texto"><b>' + esc(k.name) + "</b>" + esc(lugar(k)) + (k.code ? ' · <span class="fraco">' + esc(k.code) + "</span>" : "") + (selo ? "<br>" + selo : "") + (k.clubName && k.clubName !== k.name ? '<br><span class="fraco">No app: ' + esc(k.clubName) + "</span>" : "") + (k.status === "delivered" ? "" : contatos(k)) + '</div><div class="acoes">' + acoes + "</div></div>"
       }).join("")
       if (doZero) $("lista-entrega").innerHTML = html || '<p class="fraco">Nenhum clube com esse filtro.</p>'
@@ -132,41 +131,6 @@ window.painelEntregar = function (ajuda) {
     $("janela-ok").textContent = "Ligar"
   }
 
-  // Pedidos para administrar (decisão 542, pacote GTM): a pessoa achou o rascunho no app e pediu. Pedido aberto não dá
-  // poder; pedidos ao mesmo clube aparecem juntos. Aprovar cria o clube com ela de responsável e fecha os outros.
-  var pedidos = {}
-  async function carregarPedidos() {
-    try {
-      var r = await rpc("mobile_platform_club_admin_requests", { target_page: 1, target_page_size: 50 })
-      var f = r.funnel
-      $("funil-entrega").textContent = "Na campanha: " + num(f.localizados) + " cadastro(s) aberto(s) no app · " + num(f.pedidos) + " com pedido · " + num(f.aprovados) + " aprovado(s)."
-      pedidos = {}
-      $("pedidos-administrar").innerHTML = r.items.length ? r.items.map(function (p) {
-        pedidos[p.id] = p
-        var k = p.catalog
-        var mudou = p.name !== k.name ? '<br><span class="fraco">No cadastro: ' + esc(k.name) + "</span>" : ""
-        return '<div class="item"><div class="texto"><b>' + esc(p.name) + "</b>" + esc(p.city || lugar(k)) + " · " + esc(TIPOS[p.groupType] || p.groupType) + " · " + esc(k.code || "") + mudou +
-          "<br>Pediu: " + esc(p.requester || "—") + " (" + esc(p.requesterEmail || "sem e-mail") + "), " + esc(p.role) + " · " + new Date(p.createdAt).toLocaleDateString("pt-BR") +
-          (p.competing ? '<br><span class="selo alerta">Mais ' + num(p.competing) + " pedido(s) para este clube</span>" : "") + contatos(k) +
-          '</div><div class="acoes"><button class="botao" data-aprovar="' + p.id + '">Aprovar</button><button class="botao claro" data-recusar="' + p.id + '">Recusar</button></div></div>'
-      }).join("") : '<p class="fraco">Nenhum pedido aguardando.</p>'
-    } catch (e) { $("pedidos-administrar").innerHTML = '<p class="erro">' + esc(e.message || e) + "</p>" }
-  }
-  $("pedidos-administrar").onclick = function (ev) {
-    var b = ev.target.closest("button")
-    if (!b) return
-    var p = pedidos[b.dataset.aprovar || b.dataset.recusar]
-    if (!p) return
-    var aprovar = Boolean(b.dataset.aprovar)
-    janela((aprovar ? "Aprovar " : "Recusar ") + p.requester + " para " + p.name,
-      aprovar ? "<p>O clube aparece no app com " + esc(p.requester) + " de responsável. Os outros pedidos para este clube são recusados.</p>" : "<p>A pessoa vê o motivo no app e pode pedir de novo.</p>",
-      async function (motivo) {
-        await rpc("mobile_platform_decide_club_admin_request", { target_request_id: p.id, target_decision: aprovar ? "approved" : "rejected", target_reason: motivo })
-        carregarPedidos(); carregar(true)
-      })
-    $("janela-ok").textContent = aprovar ? "Aprovar" : "Recusar"
-  }
-
   $("clube-fora").onclick = function () { gerar(null) }
   $("mais-entrega").onclick = function () { pagina++; carregar(false) }
   $("busca-entrega").oninput = function () { clearTimeout(temporizador); temporizador = setTimeout(function () { carregar(true) }, 300) }
@@ -216,5 +180,5 @@ window.painelEntregar = function (ajuda) {
     } catch (e) { aviso.textContent = ""; window.alert("Não foi possível importar: " + (e.message || e)) }
   }
 
-  return { abrir: function () { carregar(true); carregarPedidos() } }
+  return { abrir: function () { carregar(true) } }
 }
