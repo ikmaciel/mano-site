@@ -1,5 +1,5 @@
 // Entregar um clube (decisão 542 do app, 01/12/2026). A lista de motoclubes do Brasil fica só aqui, no painel; o clube
-// só nasce no MANO quando quem recebeu o link aceita, já como presidente. Link de 30 dias e um aceite.
+// só nasce no MANO quando quem recebeu o link aceita, já como responsável no app (não precisa ser o presidente). Link de 30 dias e um aceite.
 window.painelEntregar = function (ajuda) {
   var $ = function (id) { return document.getElementById(id) }
   var esc = ajuda.esc, num = ajuda.num, rpc = ajuda.rpc, janela = ajuda.janela
@@ -16,9 +16,38 @@ window.painelEntregar = function (ajuda) {
   }
   function ate(valor) { return new Date(valor).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) }
   function mensagem(nome, token, vence) {
-    return "Convite para administrar o " + nome + " no MANO. Toque no link, entre com a sua conta e aceite; você vira presidente e monta os cargos do clube. Vale até " + ate(vence) + ".\n" + link(token)
+    return "Convite para administrar o " + nome + " no MANO. Toque no link, entre com a sua conta e aceite; você fica responsável pelo clube no app e monta os cargos do clube. Vale até " + ate(vence) + ".\n" + link(token)
   }
   function lugar(k) { return [k.city, k.uf].filter(Boolean).join(" - ") }
+  // Primeiro celular do clube (DDD + 9 dígitos), do WhatsApp indicado ou dos telefones publicados. Telefone publicado
+  // pode não ser WhatsApp: por isso o botão mostra o número e há "Outro contato".
+  function celular(k) {
+    var textos = [k.whatsapp, k.phones].filter(Boolean).join(" / ").split(/[\/;,|]| ou /)
+    for (var i = 0; i < textos.length; i++) {
+      var d = textos[i].replace(/\D/g, "").replace(/^55(?=\d{11}$)/, "").replace(/^0(?=\d{11}$)/, "")
+      if (/^\d{2}9\d{8}$/.test(d)) return d
+    }
+    return null
+  }
+  function mostraCelular(d) { return "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7) }
+  function enderecoWeb(texto) { var t = String(texto || "").split(/\s+/)[0]; return /^https?:\/\//.test(t) ? t : null }
+  // Contatos públicos do clube (decisão 542): não confirmados pelo clube e sem nome de pessoa.
+  function contatos(k) {
+    var partes = []
+    if (k.phones) partes.push("Tel.: " + esc(k.phones))
+    if (k.emails) partes.push(esc(k.emails))
+    ;[["Site", k.sites], ["Instagram", k.instagram], ["Facebook", k.facebook], ["Fonte", k.sourceUrl]].forEach(function (par) {
+      var url = enderecoWeb(par[1])
+      if (url) partes.push('<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + par[0] + "</a>")
+    })
+    return partes.length ? '<br><span class="fraco">' + partes.join(" · ") + " · contatos não confirmados pelo clube</span>" : ""
+  }
+  function botoesEnvio(chave, k) {
+    var d = celular(k)
+    return (d ? '<button class="botao" data-whats="' + chave + '" title="Pode não ser WhatsApp">WhatsApp ' + mostraCelular(d) + "</button>" : "") +
+      '<button class="botao' + (d ? " claro" : "") + '" data-outro="' + chave + '">' + (d ? "Outro contato" : "WhatsApp") + "</button>" +
+      '<button class="botao claro" data-copiar="' + chave + '">Copiar link</button>'
+  }
 
   async function carregar(doZero) {
     if (doZero) { pagina = 1; porId = {} }
@@ -33,12 +62,12 @@ window.painelEntregar = function (ajuda) {
           acoes = ""
         } else if (k.status === "invited") {
           selo = '<span class="selo alerta">Convidado · vale até ' + ate(k.expiresAt) + "</span>"
-          acoes = '<button class="botao" data-whats="' + k.id + '">WhatsApp</button><button class="botao claro" data-copiar="' + k.id + '">Copiar link</button><button class="botao claro" data-cancelar="' + k.id + '">Cancelar</button>'
+          acoes = botoesEnvio(k.id, k) + '<button class="botao claro" data-cancelar="' + k.id + '">Cancelar</button>'
         } else {
           selo = ""
           acoes = '<button class="botao" data-gerar="' + k.id + '">Gerar link</button>'
         }
-        return '<div class="item"><div class="texto"><b>' + esc(k.name) + "</b>" + esc(lugar(k)) + (selo ? "<br>" + selo : "") + (k.clubName && k.clubName !== k.name ? '<br><span class="fraco">No app: ' + esc(k.clubName) + "</span>" : "") + '</div><div class="acoes">' + acoes + "</div></div>"
+        return '<div class="item"><div class="texto"><b>' + esc(k.name) + "</b>" + esc(lugar(k)) + (selo ? "<br>" + selo : "") + (k.clubName && k.clubName !== k.name ? '<br><span class="fraco">No app: ' + esc(k.clubName) + "</span>" : "") + (k.status === "delivered" ? "" : contatos(k)) + '</div><div class="acoes">' + acoes + "</div></div>"
       }).join("")
       if (doZero) $("lista-entrega").innerHTML = html || '<p class="fraco">Nenhum clube com esse filtro.</p>'
       else $("lista-entrega").insertAdjacentHTML("beforeend", html)
@@ -58,24 +87,25 @@ window.painelEntregar = function (ajuda) {
       var nome = $("e-nome").value.trim()
       if (nome.length < 2) throw new Error("Escreva o nome do clube.")
       var r = await rpc("mobile_platform_create_club_invite", { target_catalog_id: k ? k.id : null, target_name: nome, target_group_type: $("e-tipo").value, target_city: $("e-cidade").value.trim(), target_motto: "", target_billing_mode: $("e-cobranca").value, target_reason: motivo })
-      porId.novo = { name: r.name, token: r.token, expiresAt: r.expiresAt }
-      $("pronto-entrega").innerHTML = '<div class="item"><div class="texto"><b>Link pronto: ' + esc(r.name) + "</b>Vale até " + ate(r.expiresAt) + '. Mande agora; ele também fica em Convidados.</div><div class="acoes"><button class="botao" data-whats="novo">WhatsApp</button><button class="botao claro" data-copiar="novo">Copiar link</button></div></div>'
+      porId.novo = Object.assign({}, k || {}, { name: r.name, token: r.token, expiresAt: r.expiresAt })
+      $("pronto-entrega").innerHTML = '<div class="item"><div class="texto"><b>Link pronto: ' + esc(r.name) + "</b>Vale até " + ate(r.expiresAt) + '. Mande agora; ele também fica em Convidados.</div><div class="acoes">' + botoesEnvio("novo", porId.novo) + "</div></div>"
       carregar(true)
     })
     $("janela-ok").textContent = "Gerar link"
   }
-  // Abre o WhatsApp com a mensagem pronta; a pessoa escolhe o contato lá.
-  function compartilhar(nome, token, vence) {
-    window.open("https://wa.me/?text=" + encodeURIComponent(mensagem(nome, token, vence)), "_blank", "noopener")
+  // Abre o WhatsApp com a mensagem pronta: no celular do clube ou, sem número, para escolher o contato lá.
+  function compartilhar(k, numero) {
+    window.open("https://wa.me/" + (numero ? "55" + numero : "") + "?text=" + encodeURIComponent(mensagem(k.name, k.token, k.expiresAt)), "_blank", "noopener")
   }
 
   $("lista-entrega").onclick = $("pronto-entrega").onclick = async function (ev) {
     var b = ev.target.closest("button")
     if (!b) return
-    var k = porId[b.dataset.gerar || b.dataset.whats || b.dataset.copiar || b.dataset.cancelar]
+    var k = porId[b.dataset.gerar || b.dataset.whats || b.dataset.outro || b.dataset.copiar || b.dataset.cancelar]
     if (!k) return
     if (b.dataset.gerar) gerar(k)
-    if (b.dataset.whats) compartilhar(k.name, k.token, k.expiresAt)
+    if (b.dataset.whats) compartilhar(k, celular(k))
+    if (b.dataset.outro) compartilhar(k, null)
     if (b.dataset.copiar) {
       try { await navigator.clipboard.writeText(mensagem(k.name, k.token, k.expiresAt)); b.textContent = "Copiado" } catch (e) { window.prompt("Copie o link:", link(k.token)) }
     }
@@ -109,9 +139,13 @@ window.painelEntregar = function (ajuda) {
     }
     var cab = campos(linhas[0]).map(function (x) { return x.toLowerCase() })
     var iNome = cab.findIndex(function (x) { return /clube|nome|grupo/.test(x) }), iCidade = cab.indexOf("cidade"), iUf = cab.findIndex(function (x) { return x === "uf" || x === "estado" })
+    var col = function (re) { return cab.findIndex(function (x) { return re.test(x) }) }
+    var extras = { externalId: col(/^id/), phones: col(/telefone/), emails: col(/e-?mail/), whatsapp: col(/whatsapp/), sites: col(/^site/), instagram: col(/instagram/), facebook: col(/facebook/), sourceUrl: col(/fonte|cat[aá]logo/) }
     if (iNome < 0) throw new Error("O arquivo precisa de uma coluna com o nome do clube (Motoclube ou Nome).")
     return linhas.slice(1).map(campos).map(function (c) {
-      return { name: (c[iNome] || "").replace(/[´`]/g, "'"), city: iCidade >= 0 ? c[iCidade] || "" : "", uf: iUf >= 0 ? c[iUf] || "" : "" }
+      var linha = { name: (c[iNome] || "").replace(/[´`]/g, "'"), city: iCidade >= 0 ? c[iCidade] || "" : "", uf: iUf >= 0 ? c[iUf] || "" : "" }
+      Object.keys(extras).forEach(function (chave) { if (extras[chave] >= 0 && c[extras[chave]]) linha[chave] = c[extras[chave]] })
+      return linha
     }).filter(function (x) { return x.name.length >= 2 })
   }
   $("arquivo-entrega").onchange = async function () {
@@ -120,12 +154,13 @@ window.painelEntregar = function (ajuda) {
     if (!arquivo) return
     var aviso = $("total-entrega")
     try {
-      var linhas = lerCsv(await arquivo.text()), novos = 0
+      var linhas = lerCsv(await arquivo.text()), novos = 0, atualizados = 0
       for (var i = 0; i < linhas.length; i += 1000) {
         aviso.textContent = "Importando " + num(Math.min(i + 1000, linhas.length)) + " de " + num(linhas.length) + "…"
-        novos += await rpc("mobile_platform_import_club_catalog", { target_rows: linhas.slice(i, i + 1000) })
+        var lote = await rpc("mobile_platform_import_club_catalog", { target_rows: linhas.slice(i, i + 1000) })
+        novos += lote.novos; atualizados += lote.atualizados
       }
-      window.alert(num(novos) + " clube(s) novo(s) na lista. " + num(linhas.length - novos) + " já estavam.")
+      window.alert(num(novos) + " clube(s) novo(s) e " + num(atualizados) + " atualizado(s) na lista. " + num(linhas.length - novos - atualizados) + " já estavam ou foram ignorados.")
       carregar(true)
     } catch (e) { aviso.textContent = ""; window.alert("Não foi possível importar: " + (e.message || e)) }
   }

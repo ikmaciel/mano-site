@@ -39,7 +39,7 @@ window.painelOrganograma = function (ajuda) {
         (subs.length ? "<ul>" + subs.map(bloco).join("") + "</ul>" : "") + "</li>"
     }
     var regionais = mapa.units.filter(function (u) { return u.parentId == null })
-    return '<ul><li><div class="org-caixa unidade nacional" data-unidade="nacional"><div class="org-topo"><b>' + esc(mapa.club.name) + '</b><span class="org-nome">Nacional · grupo inteiro</span></div><div class="org-corpo"><p class="org-quem">Presidente: ' + (mapa.presidents.map(esc).join(", ") || "—") + "<br>Administradores: " + (mapa.admins.map(esc).join(", ") || "—") + '</p><p class="org-escopo">' + num(mapa.members) + " integrantes · " + num(mapa.withoutUnit) + ' sem unidade de casa</p></div><div class="org-acoes"><button class="link" data-nova-regional="1">+ regional</button></div></div>' +
+    return '<ul><li><div class="org-caixa unidade nacional" data-unidade="nacional"><div class="org-topo"><b>' + esc(mapa.club.name) + '</b><span class="org-nome">Nacional · grupo inteiro</span></div><div class="org-corpo"><p class="org-quem">Responsável: ' + (mapa.presidents.map(esc).join(", ") || "—") + "<br>Administradores: " + (mapa.admins.map(esc).join(", ") || "—") + '</p><p class="org-escopo">' + num(mapa.members) + " integrantes · " + num(mapa.withoutUnit) + ' sem unidade de casa</p></div><div class="org-acoes"><button class="link" data-nova-regional="1">+ regional</button></div></div>' +
       (regionais.length ? "<ul>" + regionais.map(bloco).join("") + "</ul>" : "") + "</li></ul>"
   }
   function etapas() {

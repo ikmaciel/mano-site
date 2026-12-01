@@ -4,7 +4,7 @@
 // mapa-de-poderes-502 contra as funções reais.
 window.painelPoderes = function (ajuda) {
   var esc = ajuda.esc, rpc = ajuda.rpc, $ = ajuda.$
-  var NIVEIS = [["integrante", "Integrante"], ["admin", "Administrador"], ["presidente", "Presidente"], ["plataforma", "Plataforma MANO"]]
+  var NIVEIS = [["integrante", "Integrante"], ["admin", "Administrador"], ["presidente", "Responsável"], ["plataforma", "Plataforma MANO"]]
 
   function grade(regras) {
     var areas = []

@@ -182,7 +182,7 @@
       async function (motivo) { await salvarGrupo(Object.assign({}, g, { status: pausar ? "suspended" : "approved" }), motivo); carregarGrupos() })
   }
   // Decisão 499: Capitão de estrada virou cargo do clube; aqui só o acesso no app.
-  var cargos = { president: "Presidente / líder", admin: "Administrador", member: "Integrante" }
+  var cargos = { president: "Responsável", admin: "Administrador", member: "Integrante" }
   async function carregarMembros(g) {
     var alvo = "membros-" + g.id
     try {
