@@ -63,10 +63,15 @@ window.painelEntregar = function (ajuda) {
         } else if (k.status === "invited") {
           selo = '<span class="selo alerta">Convidado · vale até ' + ate(k.expiresAt) + "</span>"
           acoes = botoesEnvio(k.id, k) + '<button class="botao claro" data-cancelar="' + k.id + '">Cancelar</button>'
+        } else if (k.familyParentId) {
+          // Decisão 542 (famílias): facção não recebe link; entra no clube principal e vira regional.
+          selo = '<span class="selo">Parte de ' + esc(k.familyParentName || "outro clube") + "</span>"
+          acoes = ""
         } else {
           selo = ""
           acoes = '<button class="botao" data-gerar="' + k.id + '">Gerar link</button><button class="botao claro" data-ligar="' + k.id + '">Já está no MANO</button>'
         }
+        if (k.familySize) selo = '<span class="selo">Clube principal · ' + num(k.familySize) + " facç" + (k.familySize === 1 ? "ão" : "ões") + " na lista</span>" + (selo ? " " + selo : "")
         return '<div class="item"><div class="texto"><b>' + esc(k.name) + "</b>" + esc(lugar(k)) + (k.code ? ' · <span class="fraco">' + esc(k.code) + "</span>" : "") + (selo ? "<br>" + selo : "") + (k.clubName && k.clubName !== k.name ? '<br><span class="fraco">No app: ' + esc(k.clubName) + "</span>" : "") + (k.status === "delivered" ? "" : contatos(k)) + '</div><div class="acoes">' + acoes + "</div></div>"
       }).join("")
       if (doZero) $("lista-entrega").innerHTML = html || '<p class="fraco">Nenhum clube com esse filtro.</p>'
