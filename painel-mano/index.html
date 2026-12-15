@@ -45,6 +45,7 @@
     <button role="tab" data-aba="estrada">Na estrada</button>
     <button role="tab" data-aba="grupos">Grupos</button>
     <button role="tab" data-aba="usuarios">Usuários</button>
+    <button role="tab" data-aba="motos">Motos</button>
     <button role="tab" data-aba="denuncias">Denúncias</button>
     <button role="tab" data-aba="adesivos">Adesivos</button>
     <button role="tab" data-aba="poderes">Poderes</button>
@@ -95,6 +96,18 @@
     </div>
     <div class="caixa"><h2>Superadministração</h2><div id="lista-admins"></div>
       <form id="form-admin" class="linha"><input type="email" id="email-admin" placeholder="E-mail da conta" required><button class="botao">Dar acesso</button></form>
+    </div>
+  </section>
+
+  <section data-painel="motos" hidden>
+    <div class="numeros" id="numeros-motos"></div>
+    <div class="caixa">
+      <h2>Modelos cadastrados</h2>
+      <p class="fraco">Cada modelo como a pessoa escreveu, com quantas motos e pessoas, a média de autonomia e tanque e o plano de revisão que o app usa. Só números, nunca quem tem a moto.</p>
+      <input id="busca-moto" placeholder="Modelo ou plano de revisão">
+      <p class="fraco" id="total-motos"></p>
+      <div id="lista-motos"></div>
+      <button class="botao claro" id="mais-motos" hidden>Mostrar mais</button>
     </div>
   </section>
 
