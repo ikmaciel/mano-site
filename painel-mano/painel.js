@@ -87,6 +87,7 @@
     if (aba === "adesao") carregarAdesao()
     if (aba === "grupos") { entregar.abrir(); carregarGrupos(); carregarPedidos() }
     if (aba === "usuarios") { carregarUsuarios(true); carregarAdmins() }
+    if (aba === "motos") carregarMotos(true)
     if (aba === "denuncias") { carregarDenuncias(); carregarEventos() }
     if (aba === "adesivos") carregarAdesivos(true)
     if (aba === "poderes") poderes.abrir()
@@ -275,6 +276,31 @@
     janela("Dar superadministração a " + email, "<p>A pessoa passa a ver este painel e a área de administração do app.</p>", async function (motivo) {
       await rpc("mobile_platform_manage_admin", { target_email: email, target_action: "grant", target_reason: motivo }); $("email-admin").value = ""; carregarAdmins()
     })
+  }
+
+  // ---------- Motos (15/12/2026) ----------
+  var tiposMoto = { custom: "Custom", big_trail: "Big trail", trail: "Trail", touring: "Touring", sport_touring: "Sport touring", street: "Street", sport: "Esportiva",
+    cafe_racer: "Café racer", scooter: "Scooter", cub: "Cub", off_road: "Off-road", tricycle: "Triciclo", sidecar: "Sidecar", electric: "Elétrica", other: "Outra" }
+  var paginaMotos = 1, temporizadorMoto
+  $("busca-moto").oninput = function () { clearTimeout(temporizadorMoto); temporizadorMoto = setTimeout(function () { carregarMotos(true) }, 300) }
+  $("mais-motos").onclick = function () { carregarMotos(false) }
+  async function carregarMotos(doZero) {
+    if (doZero) { paginaMotos = 1; $("lista-motos").innerHTML = "" } else paginaMotos++
+    try {
+      var r = await rpc("admin_web_motorcycles", { p_query: $("busca-moto").value, p_page: paginaMotos, p_page_size: 50 })
+      var s = r.summary
+      if (doZero) $("numeros-motos").innerHTML = [[s.motos, "motos cadastradas"], [s.people, "pessoas com moto"], [s.withPlan, "motos com plano de revisão"], [s.motos - s.withPlan, "motos sem plano"], [s.plans, "planos no catálogo"]]
+        .map(function (c) { return '<div class="numero"><b>' + num(c[0]) + "</b><span>" + esc(c[1]) + "</span></div>" }).join("")
+      $("total-motos").textContent = num(r.total) + " modelo(s)"
+      $("lista-motos").insertAdjacentHTML("beforeend", r.items.map(function (m) {
+        var tipos = m.types.map(function (t) { return tiposMoto[t] || t }).join(", ")
+        var dados = [num(m.motos) + " moto(s)", num(m.people) + " pessoa(s)", m.rangeKm ? "autonomia " + num(m.rangeKm) + " km" : "sem autonomia", m.tankLiters ? "tanque " + String(m.tankLiters).replace(".", ",") + " L" : "sem tanque"]
+        return '<div class="item"><div class="texto"><b>' + esc(m.model || "Sem modelo escrito") + "</b>" + esc(tipos || "Sem tipo") +
+          "<br>" + (m.planKey ? '<span class="selo ok">plano: ' + esc(m.planName || m.planKey) + "</span>" : '<span class="selo alerta">sem plano de revisão</span>') +
+          '<span class="fraco">' + esc(dados.join(" · ")) + " · última em " + data(m.lastAt) + "</span></div></div>"
+      }).join(""))
+      mostrar("mais-motos", paginaMotos * r.pageSize < r.total)
+    } catch (e) { falha("lista-motos", e) }
   }
 
   // ---------- Denúncias e eventos ----------
