@@ -28,7 +28,7 @@ const idiomas = {
       descricao: "O app de quem viaja de moto: navegação com radares, comboio, acompanhamento ao vivo, ajuda na estrada, saúde da moto e motoclubes.",
       brasao: "Brasão MANO Brotherhood",
       lead: "O app de quem viaja de moto. Ele cuida da estrada, do grupo e da moto, para você só pilotar.",
-      play: "<strong>Em breve no Google Play.</strong> Estamos em fase de testes.",
+      play: "Baixar na Google Play", playNota: "Por enquanto só para Android.",
       oQueFaz: "O que o MANO faz",
       recursos: [
         ["Navegação feita para moto", "Radares, lombadas e limite da via avisados em voz, e a rota se refaz na hora se você sair do caminho."],
@@ -53,7 +53,7 @@ const idiomas = {
       descricao: "La app de quien viaja en moto: navegación con radares, caravana, seguimiento en vivo, ayuda en la ruta, salud de la moto y motoclubes.",
       brasao: "Escudo MANO Brotherhood",
       lead: "La app de quien viaja en moto. Cuida de la ruta, del grupo y de la moto, para que solo tengas que manejar.",
-      play: "<strong>Pronto en Google Play.</strong> Estamos en etapa de pruebas.",
+      play: "Descargar en Google Play", playNota: "Por ahora solo para Android.",
       oQueFaz: "Qué hace MANO",
       recursos: [
         ["Navegación hecha para moto", "Radares, lomos de burro y límite de la vía avisados por voz, y la ruta se rehace al instante si te sales del camino."],
@@ -92,7 +92,7 @@ const page = ({ codigo, titulo, descricao, corpo, atual = "", inicio = false, ex
 <meta name="description" content="${esc(descricao)}">
 ${alternativas(atual)}<link rel="icon" href="/mano.png">
 <link rel="stylesheet" href="/base.css?v=20261127">
-<link rel="stylesheet" href="/estilo.css?v=20261129">
+<link rel="stylesheet" href="/estilo.css?v=20261218">
 </head>
 <body>
 <header class="site">
@@ -125,7 +125,7 @@ for (const codigo of Object.keys(idiomas)) {
 <h1>${esc(i.slogan)}</h1>
 <p class="lead">${esc(i.inicio.lead)}</p>
 </div>
-<div class="card"><p>${i.inicio.play}</p></div>
+<p class="baixar"><a class="action" href="https://play.google.com/store/apps/details?id=com.manobrotherhood.app">${esc(i.inicio.play)}</a><small>${esc(i.inicio.playNota)}</small></p>
 <h2>${esc(i.inicio.oQueFaz)}</h2>
 <ul class="recursos">
 ${i.inicio.recursos.map(([titulo, texto]) => `<li><strong>${esc(titulo)}</strong><span>${esc(texto)}</span></li>`).join("\n")}

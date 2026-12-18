@@ -29,6 +29,9 @@ nav a[aria-current="page"]{font-weight:700;text-decoration:none}
 .action{display:inline-flex;min-block-size:60px;min-inline-size:48px;align-items:center;justify-content:center;padding:var(--mano-space-3) var(--mano-space-5);margin-top:var(--mano-space-4);border:1px solid var(--mano-ink);border-radius:var(--mano-radius-card);background:var(--mano-ink);color:var(--mano-on-ink);font-size:1.0625rem;font-weight:700;line-height:1.3;text-align:center;text-decoration:none}
 .action.secondary{min-block-size:52px;background:var(--mano-card);color:var(--mano-ink)}
 .botoes{display:flex;flex-wrap:wrap;gap:0 var(--mano-space-3)}
+.baixar{display:flex;flex-direction:column;align-items:center;gap:var(--mano-space-2);margin-top:var(--mano-space-5)}
+.baixar .action{margin-top:0}
+.baixar small{color:var(--mano-muted)}
 .card{background:var(--mano-card);border:1px solid var(--mano-line);border-radius:var(--mano-radius-card);padding:var(--mano-space-4) var(--mano-space-5);margin-top:var(--mano-space-5)}
 .card>:first-child{margin-top:0}
 .card>:last-child{margin-bottom:0}
